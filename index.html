@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de Imóveis – SMS Cuiabá</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#18222d;--mut:#66727f;--bd:#dfe4ea;--pri:#0b6b5c;--prit:#fff;--ok:#17653d;--okb:#e1f3e8;--wa:#8a5a00;--wab:#fff1c9;--er:#a82118;--erb:#fde6e3;--in:#1c4ed0;--inb:#e5ecff}
+@media (prefers-color-scheme:dark){:root{--bg:#11171d;--card:#1a232c;--tx:#e8edf2;--mut:#9aa7b4;--bd:#2d3a46;--pri:#3cc0a8;--prit:#06231d;--ok:#6fdc9d;--okb:#17372a;--wa:#f2c35b;--wab:#3b2f10;--er:#ff8f85;--erb:#411c19;--in:#8fb0ff;--inb:#1c2a4d;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}.hid{display:none!important}
+h1{font-size:20px;margin:0}h1 small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:8px}
+button.p{background:var(--pri);color:var(--prit);border-color:var(--pri);font-weight:600}button.d{color:var(--er)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.who{font-size:13px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.k b{display:block;font-size:21px}.k span{color:var(--mut);font-size:12px}
+.alert{background:var(--wab);color:var(--wa);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:14px}.alert.er{background:var(--erb);color:var(--er)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;width:100%}
+.bar input{flex:1;min-width:180px;width:auto}.bar select{width:auto}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:12px;color:var(--mut)}tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}tr:last-child td{border-bottom:0}td small{display:block;color:var(--mut)}
+.b{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.b.proprio,.b.s-ok{background:var(--okb);color:var(--ok)}.b.alugado{background:var(--inb);color:var(--in)}.b.cedido,.b.s-w{background:var(--wab);color:var(--wa)}.b.s-e{background:var(--erb);color:var(--er)}
+.empty{padding:30px;text-align:center;color:var(--mut)}.note{color:var(--mut);font-size:12px;margin-top:12px}
+.f{display:block;font-size:12px;color:var(--mut);margin-top:10px}
+.err{color:var(--er);font-size:13px;margin-top:10px;min-height:1em}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);width:min(760px,96vw);max-height:92vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.mh,.mf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:var(--card);position:sticky}.mh{top:0;border-bottom:1px solid var(--bd)}.mf{bottom:0;border-top:1px solid var(--bd)}
+.mh h2{margin:0;font-size:17px}.mb{padding:14px 16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px}.g .f{margin-top:0}.w2{grid-column:1/-1}
+fieldset{border:1px solid var(--bd);border-radius:10px;margin:0 0 12px;padding:10px 12px}legend{font-weight:600;padding:0 6px;font-size:13px}
+.ad{border:1px dashed var(--bd);border-radius:8px;padding:8px;margin-bottom:8px}
+.ax{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--bd);padding:6px 0;font-size:13px}.ax span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ax small{color:var(--mut)}
+dialog.wide{width:min(980px,96vw)}
+.grp{font-size:13px;font-weight:600;margin:10px 0 4px}.grp small{font-weight:400;color:var(--mut)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:4px 0 8px}
+.th{position:relative;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--bg);aspect-ratio:1}
+.th img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.th .d{position:absolute;top:4px;right:4px;padding:1px 7px;font-size:12px}
+.th span{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details>summary{cursor:pointer;font-weight:600;font-size:13px}
+.hi{border-bottom:1px solid var(--bd);padding:7px 0;font-size:13px}.hi:last-child{border-bottom:0}.hi small{color:var(--mut)}.hi ul{margin:3px 0 0;padding-left:18px}
+.tag{font-size:11px;padding:1px 6px;border-radius:99px;background:var(--inb);color:var(--in);margin-left:6px}
+.pt td{vertical-align:middle}.pt input,.pt select{padding:6px 8px}
+.ok{color:var(--ok)}
+/* ---------- Tela de login: abertura com mapa de imóveis ---------- */
+#login{position:fixed;inset:0;z-index:5;overflow-y:auto;color:#e8f0f4;--lmA:color-mix(in srgb,var(--pri) 45%,#fff);--lmL:color-mix(in srgb,var(--pri) 35%,#9fb3c0)}
+#lm-mapa{position:fixed;inset:0;width:100%;height:100%;display:block}
+.lm-c1{stop-color:color-mix(in srgb,var(--pri) 30%,#07131b)}.lm-c2{stop-color:#02060a}
+#lm-quadras rect{fill:rgba(255,255,255,.025);stroke:var(--lmL);stroke-opacity:.22;stroke-width:1}
+#lm-quadras rect.pq{fill:color-mix(in srgb,#34d399 14%,transparent);stroke-opacity:.12}
+.lm-rio{fill:none;stroke:#3b82c4;stroke-opacity:.45;stroke-width:26;stroke-linecap:round}
+#lm-vias path{fill:none;stroke:var(--lmA);stroke-opacity:.35;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#login.rodando #lm-vias path{animation:lmTraco 2.2s ease-out forwards}
+#login.pronto #lm-vias path{stroke-dashoffset:0}
+.lm-pino{opacity:0}.lm-pino .gota{stroke:#02060a;stroke-width:1.5}.lm-pino .olho{fill:#02060a}
+.lm-pino.on{opacity:1}.lm-pino.on .cai{animation:lmCai .55s cubic-bezier(.2,1.6,.4,1) both}
+.lm-pino .onda{fill:none;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.lm-pino.on .onda,.lm-pino.pulsa .onda{animation:lmOnda 1.4s ease-out}
+.t1 .gota,.t1 .onda,.p1{fill:#34d399;stroke:#34d399}.t2 .gota,.t2 .onda,.p2{fill:#60a5fa;stroke:#60a5fa}.t3 .gota,.t3 .onda,.p3{fill:#fbbf24;stroke:#fbbf24}
+.lm-pino .gota{stroke:#02060a}.lm-pino .onda{fill:none}
+.lm-rot{opacity:0;transition:opacity .4s}.lm-rot.on{opacity:1}.lm-rot rect{fill:rgba(2,6,10,.85);stroke:var(--lmA);stroke-opacity:.5}.lm-rot text{fill:#e8f0f4;font:600 14px system-ui,sans-serif}
+.lm-vinheta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 85% at 45% 50%,transparent 45%,rgba(0,0,0,.6) 100%)}
+.lm-cena{position:fixed;left:5vw;bottom:7vh;width:min(520px,44vw);pointer-events:none;padding:18px 22px;border-radius:18px;background:rgba(2,8,12,.78);border:1px solid color-mix(in srgb,var(--pri) 30%,transparent);backdrop-filter:blur(3px)}
+.lm-predio{width:100%;display:block;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--pri) 45%,transparent))}
+.lm-traco *{fill:none;stroke:var(--lmA);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.lm-traco .lm-lote{stroke-width:1.2;stroke-opacity:.5}
+#login.rodando .lm-traco *{animation:lmTraco 1.6s ease-in-out forwards}
+#login.pronto .lm-traco *{stroke-dashoffset:0}
+#login.pronto .lm-traco .lm-lote{stroke-dasharray:6 6}
+.lm-cota{fill:var(--lmA);opacity:.7;font:12px ui-monospace,Consolas,monospace;text-anchor:middle}
+.lm-boot{margin-top:10px;font-family:ui-monospace,Consolas,"Share Tech Mono",monospace}
+.lm-nome{font:700 clamp(22px,3vw,34px)/1.1 system-ui,sans-serif;letter-spacing:.01em;color:#fff}
+.lm-etapa{font-size:14px;color:var(--lmA);margin:8px 0 8px;min-height:1.3em}
+.lm-etapa::before{content:"› ";opacity:.7}
+.lm-barra{height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;max-width:360px}.lm-barra i{display:block;height:100%;width:0;background:var(--lmA);transition:width .35s}
+.lm-leg b.p1{background:#34d399}.lm-leg b.p2{background:#60a5fa}.lm-leg b.p3{background:#fbbf24}
+.lm-leg{display:flex;gap:14px;margin-top:12px;font-size:12px;color:#b9c7d0}.lm-leg b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.lm-card{position:relative;z-index:2;width:min(380px,92vw);margin:max(10vh,40px) 8vw 40px auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.45);opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s}
+#login.pronto .lm-card{opacity:1;transform:none}
+.lm-card label{display:block;font-size:12px;color:var(--mut);margin-top:10px}.lm-card input{margin-top:3px}.lm-card button{width:100%;margin-top:16px}
+.lm-pular{position:fixed;right:16px;bottom:16px;z-index:3;background:rgba(0,0,0,.45);color:#e8f0f4;border-color:rgba(255,255,255,.25)}
+#login.pronto .lm-pular{display:none}
+#login.simples #lm-mapa,#login.simples .lm-vinheta,#login.simples .lm-cena,#login.simples .lm-pular{display:none}
+#login.simples .lm-card{opacity:1;transform:none;margin:12vh auto 40px}
+@keyframes lmTraco{to{stroke-dashoffset:0}}
+@keyframes lmCai{from{transform:translateY(-46px);opacity:0}to{transform:none;opacity:1}}
+@keyframes lmOnda{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+@media (max-width:760px){
+  .lm-cena{position:relative;left:auto;bottom:auto;width:auto;margin:56px 5vw 0;padding:14px 16px}
+  .lm-predio{max-width:300px}.lm-boot .lm-leg{flex-wrap:wrap}
+  .lm-card{margin:18px auto 70px}
+}
+@media (prefers-reduced-motion:reduce){#login *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="login" class="hid">
+  <svg id="lm-mapa" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="lm-luz" cx="35%" cy="55%" r="75%"><stop offset="0" class="lm-c1"/><stop offset="1" class="lm-c2"/></radialGradient>
+      <filter id="lm-brilho" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    </defs>
+    <rect width="1600" height="900" fill="url(#lm-luz)"/>
+    <g id="lm-quadras"></g>
+    <path id="lm-rio" class="lm-rio" d=""/>
+    <g id="lm-vias"></g>
+    <g id="lm-pinos"></g>
+    <g id="lm-rotulo" class="lm-rot"><rect rx="8" height="30"/><text x="12" y="20"></text></g>
+  </svg>
+  <div class="lm-vinheta" aria-hidden="true"></div>
+
+  <div class="lm-cena" aria-hidden="true">
+    <svg class="lm-predio" viewBox="0 0 420 300">
+      <g class="lm-traco">
+        <rect pathLength="1" x="18" y="40" width="384" height="232" class="lm-lote"/>
+        <line pathLength="1" x1="10" y1="252" x2="410" y2="252"/>
+        <path pathLength="1" d="M60 252 V120 H250 V252"/>
+        <path pathLength="1" d="M52 120 H258 V108 H52 Z"/>
+        <path pathLength="1" d="M250 252 V150 H360 V252"/>
+        <path pathLength="1" d="M244 150 H366 V140 H244 Z"/>
+        <path pathLength="1" d="M128 252 V200 H182 V252"/>
+        <path pathLength="1" d="M112 200 L118 186 H192 L198 200"/>
+        <path pathLength="1" d="M76 136 h30 v24 h-30z M120 136 h30 v24 h-30z M164 136 h30 v24 h-30z M208 136 h30 v24 h-30z"/>
+        <path pathLength="1" d="M76 172 h30 v20 h-30z M208 172 h30 v20 h-30z"/>
+        <path pathLength="1" d="M266 166 h36 v26 h-36z M314 166 h36 v26 h-36z M266 206 h36 v26 h-36z M314 206 h36 v26 h-36z"/>
+        <circle pathLength="1" cx="155" cy="86" r="16"/>
+        <path pathLength="1" d="M155 77 v18 M146 86 h18"/>
+        <line pathLength="1" x1="155" y1="102" x2="155" y2="108"/>
+        <path pathLength="1" d="M384 252 V214 M384 222 l-14 -10 M384 230 l12 -9"/>
+        <circle pathLength="1" cx="384" cy="200" r="18"/>
+        <path pathLength="1" d="M60 284 H360 M60 278 v12 M360 278 v12"/>
+      </g>
+      <text x="210" y="297" class="lm-cota">fachada · 30,00 m</text>
+    </svg>
+    <div class="lm-boot">
+      <div class="lm-nome" id="lm-nome">Gestão de Imóveis</div>
+      <div class="lm-etapa" id="lm-etapa">&nbsp;</div>
+      <div class="lm-barra"><i id="lm-prog"></i></div>
+      <div class="lm-leg"><span><b class="p1"></b>Próprio</span><span><b class="p2"></b>Alugado</span><span><b class="p3"></b>Cedido</span></div>
+    </div>
+  </div>
+
+  <div class="lm-card">
+    <h1>Gestão de Imóveis<small>Secretaria Municipal de Saúde de Cuiabá</small></h1>
+    <form id="lf">
+      <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+      <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
+      <div id="lerr" class="err" role="alert"></div>
+      <button class="p" type="submit">Entrar</button>
+    </form>
+    <p id="lav" class="note hid"></p>
+  </div>
+  <button type="button" class="lm-pular" id="lm-pular">Pular abertura</button>
+</div>
+
+<div id="app" class="wrap hid">
+<header>
+  <h1>Gestão de Imóveis<small>Secretaria Municipal de Saúde de Cuiabá · Gerência de Bens Imóveis</small></h1>
+  <div class="act"><span class="who" id="who"></span><button id="pes" class="hid">Pessoas</button><button id="hist" class="hid">Histórico</button><button id="imp" class="hid">Importar JSON</button><button id="lote" class="hid">Enviar arquivos em lote</button><button id="exp">Exportar Excel</button><button class="p hid" id="novo">+ Novo imóvel</button><button id="out">Sair</button></div>
+</header>
+<input type="file" id="file" accept=".json,application/json" class="hid">
+<div id="msg" class="note" role="status"></div>
+<div class="kpis" id="kpis"></div>
+<div id="alerts"></div>
+<div class="bar">
+  <input id="q" placeholder="Buscar por nome, endereço, contrato, locador…">
+  <select id="ft"><option value="">Todos os vínculos</option><option value="proprio">Próprios</option><option value="alugado">Alugados</option><option value="cedido">Cedidos</option></select>
+  <select id="fs"><option value="">Qualquer vigência</option><option value="e">Vencidos</option><option value="w">Vencem em até 180 dias</option></select>
+  <select id="fp" aria-label="Saúde Plena"><option value="">Saúde Plena: todos</option><option value="__sim">Participa (qualquer etapa)</option><option>Construção</option><option>Reforma</option><option>Reforma com Ampliação</option><option>Não pertence</option><option value="__vazio">Sem informação</option></select>
+</div>
+<div class="tw"><table><thead><tr><th>Imóvel</th><th>Vínculo</th><th>Contrato / instrumento</th><th>Vigência até</th><th>Valor mensal</th><th>Regional</th><th>Saúde Plena</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty hid"></div></div>
+<p class="note">Vigência e valor consideram o último aditivo cadastrado. Os dados são compartilhados com todas as pessoas que têm acesso.</p>
+</div>
+
+<dialog id="dlg"><form id="frm" onsubmit="return false">
+<div class="mh"><h2 id="mt">Imóvel</h2><button type="button" id="x">Fechar</button></div>
+<div class="mb">
+  <fieldset><legend>Identificação</legend><div class="g" id="s-base"></div></fieldset>
+  <fieldset data-for="alugado"><legend>Contrato de locação</legend><div class="g" id="s-alugado"></div>
+    <b style="font-size:13px">Aditivos</b><div id="ads" style="margin-top:6px"></div><button type="button" id="addad">+ Adicionar aditivo</button></fieldset>
+  <fieldset data-for="cedido"><legend>Cessão</legend><div class="g" id="s-cedido"></div></fieldset>
+  <fieldset data-for="proprio"><legend>Patrimônio</legend><div class="g" id="s-proprio"></div></fieldset>
+  <fieldset><legend>Documentação e IPTU</legend><div class="g" id="s-doc"></div></fieldset>
+  <fieldset><legend>Energia e água</legend><div class="g" id="s-consumo"></div></fieldset>
+  <fieldset><legend>Requerimentos e ACPs <span id="reqconta" class="tag hid"></span></legend><div id="reqs"></div><button type="button" id="addreq">+ Adicionar requerimento, ACP, CI…</button></fieldset>
+  <fieldset><legend>Observações</legend><textarea name="obs" rows="4" aria-label="Observações" placeholder="Informações que não cabem nos campos acima"></textarea></fieldset>
+  <fieldset><legend>Anexos (documentos e fotos)</legend>
+    <div id="axnew"><input type="file" id="axfile" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.odt,.ods">
+      <label class="f">Descrição ou grupo (opcional, ex.: Vistoria de dezembro/2026)<input id="axdesc" maxlength="120"></label>
+      <button type="button" class="p" id="axup" style="margin-top:8px">Enviar arquivos</button></div>
+    <div id="axmsg" class="note" role="status"></div><div id="axlist"></div></fieldset>
+  <details id="hbox" style="margin-top:12px"><summary>Histórico de alterações</summary><div id="hlist" style="margin-top:6px"></div></details>
+  <div id="ferr" class="err" role="alert"></div>
+</div>
+<div class="mf"><button type="button" class="d hid" id="del">Excluir</button><span style="flex:1"></span><button type="button" class="p" id="save">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgP" class="wide"><div class="mh"><h2>Pessoas e permissões</h2><button type="button" data-close>Fechar</button></div>
+<div class="mb">
+  <p class="note" style="margin-top:0">Para incluir alguém: crie o login em Supabase &gt; Authentication &gt; Users &gt; <i>Add user</i>. A pessoa aparece aqui como <b>Sem acesso</b>; escolha o papel e clique em Salvar.
+  <b>Administrador</b>: tudo, inclusive pessoas e exclusões. <b>Editor</b>: cadastra, edita e anexa. <b>Consulta</b>: só vê. O sistema nunca fica sem pelo menos um administrador.</p>
+  <div id="pmsg" class="note" role="status"></div>
+  <div class="tw"><table class="pt"><thead><tr><th>E-mail</th><th>Nome</th><th>Papel</th><th>Último acesso</th><th></th></tr></thead><tbody id="plist"></tbody></table></div>
+</div></dialog>
+
+<dialog id="dlgH" class="wide"><div class="mh"><h2>Histórico de alterações</h2><button type="button" data-close>Fechar</button></div>
+<div class="mb">
+  <div class="bar"><input id="hq" placeholder="Filtrar por imóvel, pessoa, arquivo…"><select id="ha"><option value="">Todas as ações</option><option value="inclusao">Inclusões</option><option value="alteracao">Alterações</option><option value="exclusao">Exclusões</option></select></div>
+  <div id="hall"></div>
+  <p class="note">Mostra as 500 alterações mais recentes. Exclusões de imóveis guardam uma cópia dos dados no banco (tabela <code>historico</code>).</p>
+</div></dialog>
+
+<dialog id="dlgL" class="wide"><div class="mh"><h2>Enviar arquivos em lote</h2><button type="button" data-close>Fechar</button></div>
+<div class="mb">
+  <p class="note" style="margin-top:0">Escolha vários arquivos ou uma pasta inteira (por exemplo, uma pasta por imóvel). O sistema sugere o imóvel pelo nome do arquivo ou da pasta. <b>Confira cada linha antes de enviar</b>; arquivos sem imóvel escolhido não são enviados.</p>
+  <div class="bar">
+    <label class="f" style="margin:0">Arquivos<input type="file" id="lfiles" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.odt,.ods"></label>
+    <label class="f" style="margin:0">ou uma pasta<input type="file" id="ldir" webkitdirectory multiple></label>
+  </div>
+  <div class="g">
+    <label class="f">Descrição ou grupo (vale para todos, opcional)<input id="ldesc" maxlength="120" placeholder="Ex.: Relatório fotográfico – vistoria dez/2026"></label>
+    <label class="f">Usar este imóvel nas linhas sem imóvel<select id="lall"></select></label>
+  </div>
+  <div id="ltab"></div>
+  <div id="lmsg" class="note" role="status"></div>
+</div>
+<div class="mf"><span id="lcount" class="who"></span><span style="flex:1"></span><button type="button" id="lclear">Limpar lista</button><button type="button" class="p" id="lsend">Enviar</button></div>
+</dialog>
+
+<script>
+const SB=supabase.createClient('https://uauulxqmxzvrsgakmspf.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVhdXVseHFteHp2cnNnYWttc3BmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NzkzNzksImV4cCI6MjEwOTQ1NTM3OX0.PZWOtgTkpf7HTugCRD51P-x1EZ9fV9eSw_emNmyXuWc');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fd=d=>d?d.split('-').reverse().join('/'):'—';
+const TL={proprio:'Próprio',alugado:'Alugado',cedido:'Cedido'};
+const MAP={locadorDoc:'locador_doc',locadorContato:'locador_contato',cessaoNum:'cessao_num',cInicio:'c_inicio',cFim:'c_fim',valorPatrimonial:'valor_patrimonial',ucEnergia:'uc_energia',ucAgua:'uc_agua',iptuInscricao:'iptu_inscricao',iptuSituacao:'iptu_situacao',iptuDetalhe:'iptu_detalhe',iptuValor:'iptu_valor',saudePlena:'saude_plena'};
+const INV=Object.fromEntries(Object.entries(MAP).map(([a,b])=>[b,a]));
+const toDb=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[MAP[k]||k,v]));
+const fromDb=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[INV[k]||k,v]));
+let items=[],papel=null,curId=null;
+const canEdit=()=>papel==='admin'||papel==='editor',isAdmin=()=>papel==='admin';
+
+const FIELDS={
+ base:[['nome','Nome / finalidade','text','w2'],['tipo','Vínculo','select',['alugado:Alugado','proprio:Próprio','cedido:Cedido']],['situacao','Situação','select',['Em uso','Desocupado','Em obra / reforma','Em regularização','Encerrado']],['endereco','Endereço','text','w2'],['regional','Regional'],['area','Área do terreno (m²)','number'],['responsavel','Responsável pela unidade'],['saudePlena','Saúde Plena','select',['','Não pertence','Construção','Reforma','Reforma com Ampliação']]],
+ doc:[['matricula','Matrícula do imóvel (cartório)'],['iptuInscricao','Inscrição imobiliária (cadastro do IPTU)'],['iptuSituacao','Situação do IPTU','select',['','Tributado','Isento','Imune','Em análise','Não informado']],['iptuValor','Valor anual do IPTU (R$)','number'],['iptuDetalhe','Isenção ou imunidade: fundamento, processo ou ato','text','w2']],
+ consumo:[['ucEnergia','Unidade consumidora de energia'],['ucAgua','Unidade consumidora de água']],
+ alugado:[['locador','Locador (nome)'],['locadorDoc','CPF / CNPJ do locador'],['locadorContato','Contato do locador'],['contrato','Nº do contrato'],['processo','Processo administrativo'],['dotacao','Dotação orçamentária'],['inicio','Início da vigência','date'],['fim','Fim da vigência','date'],['valor','Valor mensal (R$)','number'],['reajuste','Índice / mês de reajuste']],
+ cedido:[['sentido','Sentido','select',['recebido:Cedido à Secretaria (recebido)','concedido:Cedido pela Secretaria a terceiros']],['parte','Cedente ou cessionário'],['instrumento','Instrumento (termo, comodato, convênio…)'],['cessaoNum','Nº do instrumento / processo'],['cInicio','Início','date'],['cFim','Fim','date']],
+ proprio:[['valorPatrimonial','Valor patrimonial (R$)','number'],['regularizacao','Regularização','select',['','Regularizado','Pendente','Em andamento']]]
+};
+function fld([n,l,t,x]){t=t||'text';
+  if(t==='select')return `<label class="f">${l}<select name="${n}">${x.map(v=>{const p=v.split(':');return `<option value="${esc(p[0])}">${esc(p[1]||p[0]||'—')}</option>`}).join('')}</select></label>`;
+  return `<label class="f ${t==='text'&&x?x:''}">${l}<input name="${n}" type="${t}" ${t==='number'?'step="0.01" min="0"':''}></label>`}
+Object.keys(FIELDS).forEach(k=>$('#s-'+k).innerHTML=FIELDS[k].map(fld).join(''));
+// Rótulos legíveis (nome da coluna no banco → texto da tela), usados no histórico
+const LBL={obs:'Observações',aditivos:'Aditivos',requerimentos:'Requerimentos e ACPs',origem:'Origem',papel:'Papel'};
+Object.values(FIELDS).flat().forEach(([n,l])=>LBL[MAP[n]||n]=l);
+const PAPEL={admin:'Administrador',editor:'Editor',consulta:'Consulta'};
+
+function eff(i){
+  if(i.tipo==='cedido')return{fim:i.cFim,valor:null,doc:[i.instrumento,i.cessaoNum].filter(Boolean).join(' · ')||'—',sub:i.parte};
+  if(i.tipo!=='alugado')return{fim:null,valor:null,doc:'—',sub:i.matricula?'Matrícula '+i.matricula:''};
+  let fim=i.fim,valor=i.valor;
+  (i.aditivos||[]).slice().sort((a,b)=>(a.data||'').localeCompare(b.data||'')).forEach(a=>{if(a.novoFim)fim=a.novoFim;if(a.novoValor)valor=a.novoValor});
+  return{fim,valor,doc:i.contrato?'Contrato '+i.contrato:'—',sub:i.locador};
+}
+function dias(f){if(!f)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(f+'T00:00:00')-t)/864e5)}
+function st(f){const d=dias(f);if(d===null)return null;if(d<0)return{c:'s-e',t:'Vencido há '+(-d)+' d',k:'e'};if(d<=180)return{c:'s-w',t:'Vence em '+d+' d',k:'w'};return{c:'s-ok',t:'Vigente',k:'ok'}}
+
+function render(){
+  const E=items.map(i=>({i,e:eff(i)})),al=E.filter(x=>x.i.tipo!=='proprio');
+  const sk=x=>(st(x.e.fim)||{}).k;
+  const venc=al.filter(x=>sk(x)==='e'),prox=al.filter(x=>sk(x)==='w');
+  const mensal=E.filter(x=>x.i.tipo==='alugado'&&sk(x)!=='e').reduce((s,x)=>s+Number(x.e.valor||0),0);
+  $('#kpis').innerHTML=[['Total de imóveis',items.length],['Próprios',items.filter(i=>i.tipo==='proprio').length],['Alugados',items.filter(i=>i.tipo==='alugado').length],['Cedidos',items.filter(i=>i.tipo==='cedido').length],['Aluguel mensal (vigentes)',brl(mensal)],['Vencem em 180 dias',prox.length]].map(k=>`<div class="k"><b>${esc(k[1])}</b><span>${k[0]}</span></div>`).join('');
+  let a='';
+  if(venc.length)a+=`<div class="alert er"><b>${venc.length} contrato(s) ou instrumento(s) vencido(s):</b> ${venc.map(x=>esc(x.i.nome)).join('; ')}</div>`;
+  if(prox.length)a+=`<div class="alert"><b>Vencem em até 180 dias:</b> ${prox.map(x=>esc(x.i.nome)+' ('+fd(x.e.fim)+')').join('; ')}</div>`;
+  $('#alerts').innerHTML=a;
+  const q=$('#q').value.trim().toLowerCase(),ft=$('#ft').value,fs=$('#fs').value,fp=$('#fp').value;
+  const okP=i=>!fp||(fp==='__sim'?['Construção','Reforma','Reforma com Ampliação'].includes(i.saudePlena):fp==='__vazio'?!i.saudePlena:i.saudePlena===fp);
+  const L=E.filter(x=>(!ft||x.i.tipo===ft)&&(!fs||sk(x)===fs)&&okP(x.i)&&(!q||JSON.stringify(x.i).toLowerCase().includes(q)));
+  $('#rows').innerHTML=L.map(({i,e})=>{const s=st(e.fim);return `<tr data-id="${esc(i.id)}"><td><b>${esc(i.nome)}</b><small>${esc(i.endereco)}</small></td><td><span class="b ${esc(i.tipo)}">${TL[i.tipo]||''}</span>${i.tipo==='cedido'?'<small>'+(i.sentido==='concedido'?'Concedido':'Recebido')+'</small>':''}</td><td>${esc(e.doc)}<small>${esc(e.sub)}</small></td><td>${e.fim?fd(e.fim):'—'}${s?'<br><span class="b '+s.c+'">'+s.t+'</span>':''}</td><td>${e.valor?brl(e.valor):'—'}</td><td>${esc(i.regional)}</td><td>${i.saudePlena?esc(i.saudePlena):'—'}</td></tr>`}).join('');
+  $('#empty').classList.toggle('hid',L.length>0);
+  $('#empty').textContent=items.length?'Nenhum imóvel encontrado com esses filtros.':'Nenhum imóvel cadastrado ainda.'+(isAdmin()?' Use “Importar JSON” para carregar a lista inicial.':'');
+}
+async function load(){
+  const {data,error}=await SB.from('imoveis').select('*').order('nome');
+  if(error){$('#msg').textContent='Não foi possível carregar os imóveis: '+error.message;return}
+  $('#msg').textContent='';items=(data||[]).map(fromDb);render();
+}
+
+function toggleSecs(){const t=$('[name=tipo]').value;document.querySelectorAll('fieldset[data-for]').forEach(f=>f.classList.toggle('hid',f.dataset.for!==t))}
+function adRow(a){a=a||{};const d=document.createElement('div');d.className='ad';
+  d.innerHTML=`<div class="g">${[['numero','Nº do aditivo','text'],['tipo','Tipo','select'],['data','Data de assinatura','date'],['novoFim','Nova vigência até','date'],['novoValor','Novo valor mensal (R$)','number'],['obs','Observação / link','text']].map(([k,l,t])=>`<label class="f">${l}`+(t==='select'?`<select data-k="${k}"><option>Prorrogação</option><option>Reajuste</option><option>Alteração de valor</option><option>Outro</option></select>`:`<input data-k="${k}" type="${t}" ${t==='number'?'step="0.01" min="0"':''} value="${esc(a[k])}">`)+'</label>').join('')}</div><button type="button" class="d">Remover aditivo</button>`;
+  if(a.tipo)d.querySelector('select').value=a.tipo;d.querySelector('button').onclick=()=>d.remove();$('#ads').appendChild(d)}
+const REQ_TIPOS=['Requerimento','ACP','CI','Ofício','Processo','Outro'];
+const ANDAMENTO=['Aberto','Em andamento','Respondido / atendido','Indeferido','Arquivado'];
+const reqAberto=r=>['Aberto','Em andamento'].includes(r.andamento);
+function reqRow(a){a=a||{andamento:'Aberto'};const d=document.createElement('div');d.className='ad';
+  const opts=(L,v,vazio)=>(vazio?'<option value="">—</option>':'')+L.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+  d.innerHTML=`<div class="g"><label class="f">Tipo<select data-k="tipo">${opts(REQ_TIPOS,a.tipo)}</select></label><label class="f">Número<input data-k="numero" value="${esc(a.numero)}"></label><label class="f">Data<input data-k="data" type="date" value="${esc(a.data)}"></label><label class="f">Andamento<select data-k="andamento">${opts(ANDAMENTO,a.andamento,true)}</select></label><label class="f w2">Assunto ou situação<input data-k="obs" value="${esc(a.obs)}"></label></div><button type="button" class="d">Remover</button>`;
+  if(a.tipo&&!REQ_TIPOS.includes(a.tipo)){const o=document.createElement('option');o.textContent=a.tipo;o.selected=true;d.querySelector('[data-k=tipo]').appendChild(o)}
+  d.querySelector('button').onclick=()=>{d.remove();contaReq()};d.querySelector('[data-k=andamento]').onchange=contaReq;$('#reqs').appendChild(d);contaReq()}
+function contaReq(){const n=[...document.querySelectorAll('#reqs [data-k=andamento]')].filter(e=>reqAberto({andamento:e.value})).length;
+  $('#reqconta').textContent=n+' em aberto';$('#reqconta').classList.toggle('hid',!n)}
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const isImg=a=>/^image\//.test(a.tipo||'');
+async function loadAnexos(){
+  const box=$('#axlist'),id=curId;
+  if(!id){box.innerHTML='';$('#axnew').classList.add('hid');$('#axmsg').textContent='Salve o imóvel primeiro para poder anexar arquivos.';return}
+  $('#axnew').classList.toggle('hid',!canEdit());$('#axmsg').textContent='';
+  const {data,error}=await SB.from('anexos').select('*').eq('imovel_id',id).order('criado_em',{ascending:false});
+  if(id!==curId)return;
+  if(error){box.textContent='Não foi possível listar os anexos: '+error.message;return}
+  const L=data||[];
+  if(!L.length){box.innerHTML='<div class="note">Nenhum arquivo anexado.</div>';return}
+  // Endereços temporários (10 min) das miniaturas; fotos antigas sem miniatura usam o próprio arquivo
+  const paths=[...new Set(L.filter(isImg).map(a=>a.miniatura||a.caminho))];let url={};
+  if(paths.length){const r=await SB.storage.from('anexos').createSignedUrls(paths,600);if(id!==curId)return;(r.data||[]).forEach(u=>{if(u.signedUrl)url[u.path]=u.signedUrl})}
+  const grupos=[];const gi={};
+  L.forEach(a=>{const k=(a.descricao||'').trim();if(!(k in gi)){gi[k]=grupos.length;grupos.push({k,itens:[]})}grupos[gi[k]].itens.push(a)});
+  const rm=a=>canEdit()?`<button type="button" class="d" data-rm="${esc(a.id)}" data-path="${esc(a.caminho)}" data-mini="${esc(a.miniatura||'')}" title="Excluir">${isImg(a)?'×':'Excluir'}</button>`:'';
+  box.innerHTML=grupos.map(g=>{
+    const fotos=g.itens.filter(isImg),outros=g.itens.filter(a=>!isImg(a));
+    const head=(grupos.length>1||g.k)?`<div class="grp">${esc(g.k||'Sem descrição')} <small>· ${g.itens.length} arquivo(s)</small></div>`:'';
+    return head+(fotos.length?`<div class="thumbs">${fotos.map(a=>{const u=url[a.miniatura||a.caminho];return `<div class="th">${u?`<img src="${esc(u)}" alt="${esc(a.nome)}" loading="lazy" data-open="${esc(a.caminho)}" title="${esc(a.nome)}">`:`<button type="button" data-open="${esc(a.caminho)}" style="width:100%;height:100%;border:0">Abrir foto</button>`}<span>${esc(a.nome)}</span>${rm(a)}</div>`}).join('')}</div>`:'')
+      +outros.map(a=>`<div class="ax"><span title="${esc(a.nome)}">${esc(a.nome)}</span><small>${fmtSize(a.tamanho||0)} · ${new Date(a.criado_em).toLocaleDateString('pt-BR')}</small><button type="button" data-open="${esc(a.caminho)}">Abrir</button>${rm(a)}</div>`).join('');
+  }).join('');
+}
+// Cópia pequena (até 360 px, JPEG) para mostrar a foto sem baixar o arquivo inteiro.
+async function miniatura(f){
+  if(!window.createImageBitmap)return null;
+  const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+  const k=Math.min(1,360/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);if(bmp.close)bmp.close();
+  return new Promise(r=>c.toBlob(r,'image/jpeg',0.78));
+}
+// Envia um arquivo (e a miniatura, se for foto) para um imóvel. Lança erro com mensagem legível.
+async function enviarArquivo(imId,f,desc){
+  const safe=f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_');
+  const uid=crypto.randomUUID(),path=`${imId}/${uid}-${safe}`;
+  const up=await SB.storage.from('anexos').upload(path,f,{contentType:f.type||'application/octet-stream'});
+  if(up.error)throw new Error('Falha ao enviar '+f.name+': '+up.error.message);
+  let mini=null;
+  if(/^image\//.test(f.type)){try{const b=await miniatura(f);if(b){const mp=`${imId}/mini-${uid}.jpg`;const r=await SB.storage.from('anexos').upload(mp,b,{contentType:'image/jpeg'});if(!r.error)mini=mp}}catch(e){/* formato que o navegador não lê (ex.: HEIC): segue sem miniatura */}}
+  const {error}=await SB.from('anexos').insert({imovel_id:imId,nome:f.name,caminho:path,tipo:f.type||null,tamanho:f.size,miniatura:mini,descricao:(desc||'').trim()||null});
+  if(error){await SB.storage.from('anexos').remove([path,mini].filter(Boolean));throw new Error('Falha ao registrar '+f.name+': '+error.message)}
+}
+async function uploadAnexos(){
+  const fs=[...$('#axfile').files];if(!fs.length||!curId)return;let ok=0,falha=[];const id=curId,desc=$('#axdesc').value;
+  for(let i=0;i<fs.length;i++){$('#axmsg').textContent=`Enviando ${i+1} de ${fs.length}: ${fs[i].name}`;
+    try{await enviarArquivo(id,fs[i],desc);ok++}catch(e){falha.push(e.message)}}
+  $('#axfile').value='';await loadAnexos();
+  $('#axmsg').textContent=ok+' arquivo(s) enviado(s).'+(falha.length?' '+falha.join(' · '):'');
+}
+
+// ---------- Histórico ----------
+function fmtVal(k,v){
+  if(v==null||v==='')return '(vazio)';
+  if(Array.isArray(v))return v.length+' item(ns)';
+  if(typeof v==='object')return JSON.stringify(v);
+  if(k==='papel')return PAPEL[v]||v;
+  if(k==='tipo')return TL[v]||v;
+  if(k==='sentido')return v==='concedido'?'Concedido':'Recebido';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v))return fd(v);
+  if((k==='valor'||k==='valor_patrimonial'||k==='iptu_valor')&&!isNaN(v))return brl(v);
+  return String(v);
+}
+// Descreve a diferença entre duas listas (aditivos, requerimentos): o que entrou, saiu ou mudou.
+const NOMES_ITEM={numero:'número',tipo:'tipo',data:'data',andamento:'andamento',obs:'assunto/observação',novoFim:'nova vigência',novoValor:'novo valor'};
+function difLista(k,de,para){
+  de=Array.isArray(de)?de:[];para=Array.isArray(para)?para:[];
+  const nome=x=>[x.tipo,x.numero].filter(Boolean).join(' ')||'item sem número',chave=x=>(x.tipo||'')+'|'+(x.numero||'');
+  const out=[],usados=new Set();
+  para.forEach((n,ix)=>{let j=de.findIndex((o,jx)=>!usados.has(jx)&&chave(o)===chave(n));if(j<0&&!usados.has(ix)&&de[ix])j=ix;
+    if(j<0){out.push('incluído '+nome(n));return}usados.add(j);const o=de[j];
+    const m=Object.keys(Object.assign({},o,n)).filter(c=>(o[c]||'')!==(n[c]||'')).map(c=>`${NOMES_ITEM[c]||c}: ${fmtVal(c==='novoValor'?'valor':c,o[c])} → ${fmtVal(c==='novoValor'?'valor':c,n[c])}`);
+    if(m.length)out.push(nome(n)+' – '+m.join('; '))});
+  de.forEach((o,j)=>{if(!usados.has(j))out.push('removido '+nome(o))});
+  return out.length?out:['sem mudança visível'];
+}
+function histHtml(rows,comImovel){
+  if(!rows.length)return '<div class="note">Nenhuma alteração registrada.</div>';
+  return rows.map(h=>{
+    const ac={inclusao:'incluiu',alteracao:'alterou',exclusao:'excluiu'}[h.acao]||h.acao;
+    const im=comImovel&&h.imovel_nome?` <b>${esc(h.imovel_nome)}</b>`:'';
+    let txt=h.tabela==='anexos'?`${ac} o arquivo “${esc(h.descricao)}”`+(im?' em'+im:'')
+      :h.tabela==='perfis'?`${h.acao==='exclusao'?'retirou o acesso de':'mudou a permissão de'} ${esc(h.descricao||'(conta apagada)')}`
+      :`${ac} o imóvel`+im;
+    let det='';
+    if(h.alteracoes&&h.acao!=='exclusao')det='<ul>'+Object.entries(h.alteracoes).map(([k,c])=>(k==='aditivos'||k==='requerimentos')?difLista(k,c.de,c.para).map(t=>`<li>${esc(LBL[k])}: ${esc(t)}</li>`).join(''):`<li>${esc(LBL[k]||k)}: ${esc(fmtVal(k,c.de))} → ${esc(fmtVal(k,c.para))}</li>`).join('')+'</ul>';
+    return `<div class="hi"><small>${new Date(h.em).toLocaleString('pt-BR')} · ${esc(h.usuario_email||'sistema')}</small><div>${txt[0].toUpperCase()+txt.slice(1)}</div>${det}</div>`}).join('');
+}
+async function loadHist(){
+  const id=curId,box=$('#hlist');if(!id){box.innerHTML='<div class="note">O histórico começa quando o imóvel é salvo.</div>';return}
+  box.innerHTML='<div class="note">Carregando…</div>';
+  const {data,error}=await SB.from('historico').select('*').eq('imovel_id',id).order('em',{ascending:false}).limit(200);
+  if(id!==curId)return;
+  box.innerHTML=error?`<div class="err">Não foi possível carregar o histórico: ${esc(error.message)}</div>`:histHtml(data||[],false);
+}
+let histAll=[];
+async function openHistGeral(){
+  $('#dlgH').showModal();$('#hall').innerHTML='<div class="note">Carregando…</div>';
+  const {data,error}=await SB.from('historico').select('*').order('em',{ascending:false}).limit(500);
+  if(error){$('#hall').innerHTML=`<div class="err">Não foi possível carregar: ${esc(error.message)}</div>`;return}
+  histAll=data||[];renderHistGeral();
+}
+function renderHistGeral(){
+  const q=$('#hq').value.trim().toLowerCase(),a=$('#ha').value;
+  $('#hall').innerHTML=histHtml(histAll.filter(h=>(!a||h.acao===a)&&(!q||[h.imovel_nome,h.usuario_email,h.descricao].join(' ').toLowerCase().includes(q))),true);
+}
+
+// ---------- Pessoas e papéis ----------
+let meuId=null;
+async function openPessoas(){$('#dlgP').showModal();$('#pmsg').textContent='';await loadPessoas()}
+async function loadPessoas(){
+  const box=$('#plist');box.innerHTML='<tr><td colspan="5" class="note">Carregando…</td></tr>';
+  const {data,error}=await SB.rpc('listar_usuarios');
+  if(error){box.innerHTML=`<tr><td colspan="5" class="err">Não foi possível listar as pessoas: ${esc(error.message)}</td></tr>`;return}
+  box.innerHTML=(data||[]).map(p=>`<tr data-u="${esc(p.user_id)}" data-papel="${esc(p.papel||'')}" data-email="${esc(p.email)}"><td>${esc(p.email)}${p.user_id===meuId?'<span class="tag">você</span>':''}</td>
+    <td><input data-k="nome" value="${esc(p.nome)}" placeholder="Nome" aria-label="Nome de ${esc(p.email)}"></td>
+    <td><select data-k="papel" aria-label="Papel de ${esc(p.email)}"><option value="">Sem acesso</option>${Object.entries(PAPEL).map(([v,t])=>`<option value="${v}"${p.papel===v?' selected':''}>${t}</option>`).join('')}</select></td>
+    <td><small>${p.ultimo_acesso?new Date(p.ultimo_acesso).toLocaleString('pt-BR'):'nunca entrou'}</small></td>
+    <td><button type="button" data-save>Salvar</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">Nenhuma conta de login encontrada.</td></tr>';
+}
+async function salvarPessoa(tr){
+  const u=tr.dataset.u,antes=tr.dataset.papel,email=tr.dataset.email,novo=tr.querySelector('[data-k=papel]').value,nome=tr.querySelector('[data-k=nome]').value;
+  if(!novo&&antes&&!confirm(`Retirar o acesso de ${email}? A pessoa continua com login, mas não verá mais nenhum dado.`))return;
+  if(u===meuId&&antes==='admin'&&novo!=='admin'&&!confirm('Você vai deixar de ser administrador e perderá o acesso a esta tela. Continuar?'))return;
+  $('#pmsg').textContent='Salvando…';
+  const {error}=await SB.rpc('definir_papel',{p_user:u,p_papel:novo||null,p_nome:nome});
+  if(error){await loadPessoas();$('#pmsg').innerHTML=`<span class="err">Não foi possível salvar: ${esc(error.message)}</span>`;return}
+  if(u===meuId&&novo!==antes){location.reload();return}
+  $('#pmsg').innerHTML=`<span class="ok">Permissão de ${esc(email)} salva.</span>`;await loadPessoas();
+}
+
+// ---------- Envio em lote ----------
+let lote=[];
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+const STOP=new Set(['DE','DA','DO','DAS','DOS','E','EM','NO','NA','A','O']);
+const toks=s=>norm(s).split(' ').filter(t=>t&&!STOP.has(t));
+// Sugere o imóvel cujo nome aparece no caminho do arquivo (pasta + nome). Só sugere quando há um vencedor claro.
+function sugerir(caminho){
+  const base=caminho.replace(/\.[^.\/]+$/,''),alvo=' '+norm(base)+' ',at=new Set(toks(base));
+  let best=null,bs=0,seg=0;
+  for(const i of items){const n=norm(i.nome);if(!n)continue;let s;
+    if(alvo.includes(' '+n+' '))s=1+n.length/1000;
+    else{const it=toks(i.nome);if(!it.length)continue;const hit=it.filter(t=>at.has(t)).length;s=hit/it.length;if(hit<2&&it.length>1)s=Math.min(s,.5)}
+    if(s>bs){seg=bs;bs=s;best=i}else if(s>seg)seg=s}
+  return best&&bs>=.75&&bs-seg>.1?best.id:'';
+}
+function opcoesImoveis(sel){return '<option value="">— escolher imóvel —</option>'+items.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(i=>`<option value="${esc(i.id)}"${i.id===sel?' selected':''}>${esc(i.nome)} (${TL[i.tipo]||''})</option>`).join('')}
+function openLote(){lote=[];$('#lfiles').value='';$('#ldir').value='';$('#ldesc').value='';$('#lmsg').textContent='';$('#lall').innerHTML=opcoesImoveis('');renderLote();$('#dlgL').showModal()}
+function addLote(files){
+  const ja=new Set(lote.map(x=>x.caminho+'|'+x.file.size));
+  [...files].forEach(f=>{const caminho=f.webkitRelativePath||f.name;if(/(^|\/)\./.test(caminho)||/(^|\/)(Thumbs\.db|desktop\.ini)$/i.test(caminho))return;
+    if(ja.has(caminho+'|'+f.size))return;ja.add(caminho+'|'+f.size);lote.push({file:f,caminho,imovel:sugerir(caminho)})});
+  renderLote();
+}
+function renderLote(){
+  const n=lote.length,com=lote.filter(x=>x.imovel).length;
+  $('#ltab').innerHTML=n?`<div class="tw" style="margin-top:8px"><table class="pt" style="min-width:600px"><thead><tr><th>Arquivo</th><th>Imóvel</th><th></th></tr></thead><tbody>${lote.map((x,k)=>`<tr><td>${esc(x.caminho)}<small>${fmtSize(x.file.size)}${x.status?' · <span style="color:var(--er)">'+esc(x.status)+'</span>':''}</small></td><td><select data-l="${k}" aria-label="Imóvel de ${esc(x.caminho)}">${opcoesImoveis(x.imovel)}</select></td><td><button type="button" class="d" data-x="${k}" title="Tirar da lista">×</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="note">Nenhum arquivo escolhido.</div>';
+  $('#lcount').textContent=n?`${n} arquivo(s) · ${com} com imóvel · ${n-com} sem imóvel`:'';
+  $('#lsend').disabled=!com;
+}
+async function enviarLote(){
+  const fila=lote.filter(x=>x.imovel);if(!fila.length)return;
+  const desc=$('#ldesc').value;let ok=0,falhas=0;$('#lsend').disabled=true;
+  for(let k=0;k<fila.length;k++){const x=fila[k];$('#lmsg').textContent=`Enviando ${k+1} de ${fila.length}: ${x.caminho}`;
+    try{await enviarArquivo(x.imovel,x.file,desc);x.enviado=true;x.status='';ok++}catch(e){x.status=e.message;falhas++}}
+  lote=lote.filter(x=>!x.enviado);renderLote();
+  $('#lmsg').textContent=`${ok} arquivo(s) enviado(s).`+(falhas?` ${falhas} falharam e continuam na lista com o motivo.`:'')+(lote.some(x=>!x.imovel)?' Os arquivos sem imóvel continuam na lista.':'');
+}
+function openForm(id){
+  curId=id||null;const i=id?(items.find(x=>x.id===id)||{}):{tipo:'alugado',situacao:'Em uso'};
+  $('#frm').reset();$('#ads').innerHTML='';$('#reqs').innerHTML='';contaReq();$('#ferr').textContent='';
+  $('#frm').querySelectorAll('[name]').forEach(el=>{const v=i[el.name];el.value=v==null?'':v});
+  $('#axdesc').value='';$('#hbox').open=false;$('#hlist').innerHTML='';
+  (i.aditivos||[]).forEach(adRow);(i.requerimentos||[]).forEach(reqRow);toggleSecs();loadAnexos();
+  $('#mt').textContent=id?(canEdit()?'Editar imóvel':'Imóvel'):'Novo imóvel';
+  $('#frm').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!canEdit());
+  $('#save').classList.toggle('hid',!canEdit());$('#addad').classList.toggle('hid',!canEdit());$('#addreq').classList.toggle('hid',!canEdit());
+  $('#del').classList.toggle('hid',!(id&&isAdmin()));$('#dlg').showModal();
+}
+async function save(){
+  const f=$('#frm');if(!f.reportValidity())return;
+  const d={};f.querySelectorAll('[name]').forEach(el=>{let v=el.value;if(el.type==='number')v=v===''?null:Number(v);else if(el.type==='date')v=v||null;else{v=v.trim();if(v==='')v=null}d[el.name]=v});
+  d.requerimentos=[...document.querySelectorAll('#reqs .ad')].map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(e=>o[e.dataset.k]=e.value);return o}).map(o=>(o.data=o.data||null,o)).filter(o=>o.numero||o.obs);
+  d.aditivos=d.tipo==='alugado'?[...document.querySelectorAll('#ads .ad')].map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(e=>{o[e.dataset.k]=e.type==='number'?(e.value===''?null:Number(e.value)):e.value});return o}):[];
+  const row=toDb(d);
+  if(curId){
+    const {error}=await SB.from('imoveis').update(row).eq('id',curId);
+    if(error){$('#ferr').textContent='Não foi possível salvar: '+error.message;return}
+    $('#dlg').close();load();return}
+  const {data,error}=await SB.from('imoveis').insert(row).select('id').single();
+  if(error){$('#ferr').textContent='Não foi possível salvar: '+error.message;return}
+  curId=data.id;$('#mt').textContent='Editar imóvel';$('#del').classList.toggle('hid',!isAdmin());
+  load();await loadAnexos();$('#axmsg').textContent='Imóvel salvo. Você já pode anexar arquivos ou fechar.';
+}
+async function del(){
+  if(!curId||!confirm('Excluir este imóvel e todos os arquivos anexados a ele? Não dá para desfazer.'))return;
+  const {data:ax}=await SB.from('anexos').select('caminho,miniatura').eq('imovel_id',curId);
+  if(ax&&ax.length)await SB.storage.from('anexos').remove(ax.flatMap(a=>[a.caminho,a.miniatura]).filter(Boolean));
+  const {error}=await SB.from('imoveis').delete().eq('id',curId);
+  if(error){$('#ferr').textContent='Não foi possível excluir: '+error.message;return}
+  $('#dlg').close();load();
+}
+function exportXlsx(){
+  if(!window.XLSX){alert('A biblioteca de Excel não carregou. Verifique a internet e recarregue a página.');return}
+  const H=['Nome','Vínculo','Situação','Endereço','Regional','Área do terreno (m²)','Matrícula / inscrição','Responsável','Locador','CPF/CNPJ do locador','Contrato','Processo','Vigência até','Valor mensal (R$)','Nº de aditivos','Cedente / cessionário','Instrumento','Regularização','Inscrição IPTU','Situação do IPTU','Valor anual do IPTU (R$)','Isenção/imunidade','UC energia','UC água','Requerimentos / ACP / CI','Requerimentos em aberto','Saúde Plena','Observações'];
+  const R=items.map(i=>{const e=eff(i);return[i.nome,TL[i.tipo]||'',i.situacao,i.endereco,i.regional,i.area,i.matricula,i.responsavel,i.locador,i.locadorDoc,i.contrato,i.processo,e.fim?fd(e.fim):'',e.valor,(i.aditivos||[]).length,i.parte,i.instrumento,i.regularizacao,i.iptuInscricao,i.iptuSituacao,i.iptuValor,i.iptuDetalhe,i.ucEnergia,i.ucAgua,(i.requerimentos||[]).map(r=>[r.tipo,r.numero].filter(Boolean).join(' ')+(r.andamento||r.data?' ('+[r.andamento,r.data?fd(r.data):''].filter(Boolean).join(', ')+')':'')+(r.obs?' – '+r.obs:'')).join('; '),(i.requerimentos||[]).filter(reqAberto).length,i.saudePlena,i.obs].map(v=>v==null?'':v)});
+  const ws=XLSX.utils.aoa_to_sheet([H].concat(R));ws['!cols']=H.map((h,k)=>({wch:k===0?40:(k===3||k===24||k===27)?55:18}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Imóveis');XLSX.writeFile(wb,'imoveis-sms-cuiaba.xlsx');
+}
+async function importJson(file){
+  let arr;try{arr=JSON.parse(await file.text());if(!Array.isArray(arr))throw 0}catch(e){alert('Arquivo inválido. Escolha o arquivo imoveis.json.');return}
+  const msg=items.length?`Já existem ${items.length} imóveis. Importar ${arr.length} registros vai adicioná-los e pode duplicar. Continuar?`:`Importar ${arr.length} imóveis?`;
+  if(!confirm(msg))return;
+  const rows=arr.map(o=>{const r=toDb(o);delete r.id;delete r.atualizadoEm;
+    for(const k of ['inicio','fim','c_inicio','c_fim'])if(!r[k])r[k]=null;
+    for(const k of ['area','valor','valor_patrimonial','iptu_valor'])r[k]=r[k]===''||r[k]==null?null:Number(r[k]);
+    if(!Array.isArray(r.aditivos))r.aditivos=[];
+    const sm=String(r.matricula||''),mm=/Matr[ií]cula\s+([^·]+?)\s*(?:·|$)/.exec(sm),ii=/Inscri[çc][ãa]o\s+(.+)$/.exec(sm);
+    r.matricula=mm?mm[1].trim():(ii?'':sm);r.iptu_inscricao=ii?ii[1].trim():null;
+    const is=/Isen[çc][ãa]o IPTU:\s*([^.]+)/.exec(r.obs||'');if(is)r.iptu_detalhe='Planilha: '+is[1].trim();
+    return r});
+  $('#msg').textContent='Importando…';
+  const {error}=await SB.from('imoveis').insert(rows);
+  if(error){$('#msg').textContent='Falha na importação: '+error.message;return}
+  $('#msg').textContent='';load();
+}
+
+$('#novo').onclick=()=>openForm();$('#x').onclick=()=>$('#dlg').close();$('#save').onclick=save;$('#del').onclick=del;$('#exp').onclick=exportXlsx;
+$('#addreq').onclick=()=>reqRow();$('#axup').onclick=uploadAnexos;
+$('#axlist').onclick=async e=>{const b=e.target.closest('[data-open],[data-rm]');if(!b)return;
+  if(b.dataset.open){const {data,error}=await SB.storage.from('anexos').createSignedUrl(b.dataset.open,120);if(error){$('#axmsg').textContent='Não foi possível abrir: '+error.message;return}window.open(data.signedUrl,'_blank','noopener')}
+  if(b.dataset.rm&&confirm('Excluir este arquivo?')){await SB.storage.from('anexos').remove([b.dataset.path,b.dataset.mini].filter(Boolean));const {error}=await SB.from('anexos').delete().eq('id',b.dataset.rm);if(error)$('#axmsg').textContent='Não foi possível excluir: '+error.message;else loadAnexos()}};
+$('#imp').onclick=()=>$('#file').click();$('#file').onchange=e=>{if(e.target.files[0])importJson(e.target.files[0]);e.target.value=''};
+$('[name=tipo]').onchange=toggleSecs;$('#addad').onclick=()=>adRow();
+['#q','#ft','#fs','#fp'].forEach(s=>$(s).addEventListener('input',render));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#hbox').addEventListener('toggle',()=>{if($('#hbox').open)loadHist()});
+$('#hist').onclick=openHistGeral;['#hq','#ha'].forEach(s=>$(s).addEventListener('input',renderHistGeral));
+$('#pes').onclick=openPessoas;
+$('#plist').onclick=e=>{const b=e.target.closest('[data-save]');if(b)salvarPessoa(b.closest('tr'))};
+$('#lote').onclick=openLote;
+$('#lfiles').onchange=e=>{addLote(e.target.files);e.target.value=''};$('#ldir').onchange=e=>{addLote(e.target.files);e.target.value=''};
+$('#ltab').addEventListener('change',e=>{const s=e.target.closest('[data-l]');if(s){lote[+s.dataset.l].imovel=s.value;renderLote()}});
+$('#ltab').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){lote.splice(+b.dataset.x,1);renderLote()}});
+$('#lall').onchange=e=>{const v=e.target.value;if(v)lote.forEach(x=>{if(!x.imovel)x.imovel=v});e.target.value='';renderLote()};
+$('#lclear').onclick=()=>{lote=[];$('#lmsg').textContent='';renderLote()};
+$('#lsend').onclick=enviarLote;
+$('#rows').onclick=e=>{const tr=e.target.closest('tr');if(tr)openForm(tr.dataset.id)};
+$('#out').onclick=async()=>{await SB.auth.signOut();location.reload()};
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';
+  const {error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  if(error)$('#lerr').textContent='E-mail ou senha incorretos.';else start()};
+// Recarrega a lista ao voltar para a aba, mas não no meio de um envio ou com uma janela aberta
+window.addEventListener('focus',()=>{if(papel&&!document.querySelector('dialog[open]'))load()});
+
+// ---------- Tela de login: abertura com mapa de imóveis ----------
+// Mapa desenhado na hora (quadras, rio, avenidas), imóveis aparecendo por vínculo e o traço de um prédio.
+// Roda uma vez por sessão do navegador; depois mostra direto o mapa pronto com o formulário.
+const loginCena=(()=>{
+  const NS='http://www.w3.org/2000/svg',L=$('#login');
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+  let s=20261215;const rnd=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const rioY=x=>640+70*Math.sin(x/210)+(x-800)*.09;
+  // Quadras (algumas viram praça)
+  const lotes=[];
+  for(let c=0;c<20;c++)for(let r=0;r<12;r++){
+    const x=-20+c*84,y=-10+r*78,cx=x+33,cy=y+30;
+    if(Math.abs(cy-rioY(cx))<62||rnd()<.1)continue;
+    const pq=rnd()<.07;el('rect',{x,y,width:66,height:60,rx:4,class:pq?'pq':''},$('#lm-quadras'));if(!pq)lotes.push([cx,cy]);
+  }
+  $('#lm-rio').setAttribute('d','M-60 '+rioY(-60).toFixed(1)+Array.from({length:36},(_,i)=>` L${i*50} ${rioY(i*50).toFixed(1)}`).join(''));
+  // Avenidas (correm nos vãos entre quadras), uma diagonal e um anel viário
+  ['M-20 215 H1640','M-20 683 H1640','M475 -20 V920','M1063 -20 V920','M-40 880 L1100 -40','M300 450 A520 330 0 1 1 1340 450 A520 330 0 1 1 300 450']
+    .forEach(d=>el('path',{d,pathLength:1},$('#lm-vias')));
+  // Imóveis: escolhe quadras espalhadas
+  const esc_=[],tipos=[];
+  for(const p of lotes.sort(()=>rnd()-.5)){if(p[0]<120||p[0]>1480||p[1]<90||p[1]>840)continue;if(esc_.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>115))esc_.push(p);if(esc_.length===24)break}
+  esc_.forEach((_,i)=>tipos.push(i<12?1:i<20?2:3));tipos.sort(()=>rnd()-.5);
+  const pinos=esc_.map(([x,y],i)=>{
+    const g=el('g',{transform:`translate(${x} ${y})`,class:'lm-pino t'+tipos[i],'data-t':tipos[i]},$('#lm-pinos'));
+    el('circle',{class:'onda',r:12},g);const c=el('g',{class:'cai'},g);
+    el('path',{class:'gota',d:'M0 0 C-8 -12 -13 -18 -13 -26 A13 13 0 1 1 13 -26 C13 -18 8 -12 0 0Z'},c);el('circle',{class:'olho',cy:-26,r:4.5},c);
+    return g});
+  const ROT={1:['Unidade de saúde · Próprio','Centro de especialidades · Próprio','Terreno · Próprio'],2:['Sede administrativa · Alugado','Almoxarifado · Alugado','Farmácia · Alugado'],3:['CAPS · Cedido','Posto em escola · Cedido']};
+  const ETAPAS=['Carregando mapa','Localizando imóveis próprios','Localizando imóveis alugados e cedidos','Conferindo vigência dos contratos','Organizando documentos e fotos','Pronto. Entre com seu e-mail e senha.'];
+  const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers=[],amb=null;
+  function rotulo(){
+    if(L.classList.contains('hid')){clearInterval(amb);amb=null;return}
+    const tapa=[$('.lm-card'),$('.lm-cena')].map(e=>e.getBoundingClientRect()),livre=pinos.filter(p=>{const r=p.getBoundingClientRect();return r.top>60&&r.bottom<innerHeight-10&&r.left>10&&r.right<innerWidth-10&&tapa.every(q=>r.right+180<q.left||r.left-10>q.right||r.bottom+10<q.top||r.top-60>q.bottom)});
+    if(!livre.length)return;
+    const p=livre[Math.floor(Math.random()*livre.length)],t=p.dataset.t,[x,y]=p.getAttribute('transform').match(/[\d.]+/g).map(Number);
+    p.classList.remove('pulsa');void p.getBBox();p.classList.add('pulsa');
+    const R=$('#lm-rotulo'),tx=R.querySelector('text');R.classList.remove('on');
+    setTimeout(()=>{tx.textContent=ROT[t][Math.floor(Math.random()*ROT[t].length)];const w=tx.getComputedTextLength()+24;
+      R.querySelector('rect').setAttribute('width',w);R.setAttribute('transform',`translate(${Math.min(x+16,1590-w)} ${y-74})`);R.classList.add('on')},350);
+  }
+  function fim(){
+    timers.forEach(clearTimeout);timers=[];pinos.forEach(p=>p.classList.add('on'));
+    $('#lm-etapa').textContent=ETAPAS[ETAPAS.length-1];$('#lm-prog').style.width='100%';
+    L.classList.remove('rodando');L.classList.add('pronto');
+    try{sessionStorage.setItem('imoveis-abertura','1')}catch(e){}
+    if(!reduz&&!amb)amb=setInterval(rotulo,2800);
+    setTimeout(()=>{if(!L.classList.contains('hid'))$('#em').focus({preventScroll:true})},80);
+  }
+  function iniciar(){
+    const h=$('.lm-card h1');$('#lm-nome').textContent=[...h.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||'Gestão de Imóveis';
+    let ja=false;try{ja=sessionStorage.getItem('imoveis-abertura')==='1'}catch(e){}
+    if(reduz||ja||L.classList.contains('simples')){fim();return}
+    timers.forEach(clearTimeout);timers=[];L.classList.remove('pronto','rodando');pinos.forEach(p=>p.classList.remove('on'));
+    $('#lm-prog').style.width='0';void L.offsetWidth;L.classList.add('rodando');
+    const t=(ms,f)=>timers.push(setTimeout(f,ms));
+    ETAPAS.slice(0,-1).forEach((e,i)=>t(i*650,()=>{$('#lm-etapa').textContent=e;$('#lm-prog').style.width=((i+1)/ETAPAS.length*100)+'%'}));
+    const p1=pinos.filter(p=>p.dataset.t==='1'),p23=pinos.filter(p=>p.dataset.t!=='1');
+    p1.forEach((p,i)=>t(650+i*55,()=>p.classList.add('on')));
+    p23.forEach((p,i)=>t(1300+i*60,()=>p.classList.add('on')));
+    t(3400,fim);
+  }
+  $('#lm-pular').onclick=fim;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&L.classList.contains('rodando'))fim()});
+  return iniciar;
+})();
+
+async function start(){
+  const {data:{session}}=await SB.auth.getSession();
+  if(!session){$('#app').classList.add('hid');$('#login').classList.remove('hid');loginCena();return}
+  $('#login').classList.add('hid');$('#app').classList.remove('hid');
+  $('#who').textContent=session.user.email;meuId=session.user.id;
+  const {data:p}=await SB.from('perfis').select('papel,nome').eq('user_id',session.user.id).maybeSingle();
+  papel=p&&p.papel;
+  if(!papel){$('#msg').textContent='Sua conta ainda não tem permissão de acesso. Peça ao administrador para liberar.';$('#exp').classList.add('hid');render();return}
+  $('#who').textContent=(p.nome||session.user.email)+' · '+({admin:'administrador',editor:'editor',consulta:'consulta'}[papel]);
+  $('#novo').classList.toggle('hid',!canEdit());$('#lote').classList.toggle('hid',!canEdit());
+  ['#imp','#pes','#hist'].forEach(s=>$(s).classList.toggle('hid',!isAdmin()));
+  render();await load();
+}
+start();
+</script>
+</body>
+</html>
