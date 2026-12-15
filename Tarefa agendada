@@ -1,0 +1,13 @@
+name: Manter Supabase ativo
+on:
+  schedule:
+    - cron: "17 6 */2 * *"   # a cada 2 dias, às 6h17 UTC
+  workflow_dispatch: {}       # permite rodar na mão, na aba Actions
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta leve ao Supabase
+        run: |
+          curl -fsS "https://uauulxqmxzvrsgakmspf.supabase.co/rest/v1/imoveis?select=id&limit=1" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVhdXVseHFteHp2cnNnYWttc3BmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NzkzNzksImV4cCI6MjEwOTQ1NTM3OX0.PZWOtgTkpf7HTugCRD51P-x1EZ9fV9eSw_emNmyXuWc"
